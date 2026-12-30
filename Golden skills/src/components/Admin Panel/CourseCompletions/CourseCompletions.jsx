@@ -15,9 +15,8 @@ const CourseCompletions = () => {
   const [approvingId, setApprovingId] = useState(null);
   const [counts, setCounts] = useState({ submitted: 0, approved: 0, rejected: 0 });
 
-  // PDF upload state — har card ke liye alag file track karo
-  const [selectedFiles, setSelectedFiles] = useState({}); // { [completionId]: File }
-  const fileInputRefs = useRef({});                        // hidden input refs
+  const [selectedFiles, setSelectedFiles] = useState({});
+  const fileInputRefs = useRef({});
 
   useEffect(() => { fetchCompletions(); }, [filter]);
   useEffect(() => { fetchCounts(); }, []);
@@ -59,7 +58,6 @@ const CourseCompletions = () => {
   const handleApprove = async (completionId, userName, courseTitle) => {
     const file = selectedFiles[completionId];
 
-    // File select nahi ki to block karo
     if (!file) {
       alert('Pehle certificate PDF file select karo, phir approve karo.');
       return;
@@ -71,12 +69,10 @@ const CourseCompletions = () => {
 
     setApprovingId(completionId);
     try {
-      // multipart/form-data — file + status dono bhejo
       const formData = new FormData();
       formData.append('status', 'approved');
       formData.append('certificate', file);
 
-      // adminFetch FormData detect karke Content-Type khud set karta hai
       const res = await adminFetch(
         API_ENDPOINTS.USER_COURSE_COMPLETIONS.UPDATE_STATUS(completionId),
         {
@@ -88,7 +84,6 @@ const CourseCompletions = () => {
       const data = await res.json();
       if (data.success) {
         alert(`✅ Approved! Certificate uploaded successfully.`);
-        // Is card ki selected file clear karo
         setSelectedFiles(prev => {
           const updated = { ...prev };
           delete updated[completionId];

@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 
 // ── Course Content Item ───────────────────────────────────────────────────────
-// Ek assignment mein multiple content pieces ho sakte hain:
 //   video link, PDF, Google Drive folder, YouTube, etc.
 const courseContentSchema = new mongoose.Schema({
   type: {
@@ -45,7 +44,6 @@ const courseLinkAssignmentSchema = new mongoose.Schema({
     enum: ['premium', 'pro', 'lite'],
     required: true
   },
-  // Legacy single link — purane data ke liye rakha
   courseLink: {
     type: String,
     required: false,

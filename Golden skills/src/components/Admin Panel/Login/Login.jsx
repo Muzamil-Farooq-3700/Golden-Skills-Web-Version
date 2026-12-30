@@ -62,7 +62,6 @@ const Login = () => {
         const data = await response.json();
 
         if (response.ok && data.success) {
-          // Token ab cookie mein hai — localStorage mein save NAHI karte
           navigate('/admin/dashboard');
         } else {
           setLoginError(data.message || 'Invalid username or password');

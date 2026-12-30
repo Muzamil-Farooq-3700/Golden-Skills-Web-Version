@@ -12,10 +12,7 @@ const __dirname = path.dirname(__filename);
 // Certificates folder
 const CERT_DIR = path.join(__dirname, '..', 'certificates');
 
-// ======================================================
 // POST /api/user-course-completions/submit
-// User "Mark as Complete" karta hai — no quiz
-// ======================================================
 export const submitCourseCompletion = async (req, res) => {
   try {
     const { courseLinkAssignmentId } = req.body;
@@ -39,7 +36,6 @@ export const submitCourseCompletion = async (req, res) => {
       });
     }
 
-    // BOLA fix: verify ke ye assignment is user ki hai
     if (assignment.userId.toString() !== req.user.id) {
       return res.status(403).json({
         success: false,
@@ -95,9 +91,7 @@ export const submitCourseCompletion = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-course-completions/all  (Admin)
-// ======================================================
 export const getAllCourseCompletions = async (req, res) => {
   try {
     const { status } = req.query;
@@ -123,14 +117,11 @@ export const getAllCourseCompletions = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-course-completions/user/:userId
-// ======================================================
 export const getUserCourseCompletions = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // BOLA fix: sirf apna data dekh sakta hai
     if (req.user.id !== userId) {
       return res.status(403).json({
         success: false,
@@ -152,15 +143,12 @@ export const getUserCourseCompletions = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-course-completions/user/:userId/assigned
 // Courses assigned but not yet marked complete
-// ======================================================
 export const getUserAssignedCourses = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // BOLA fix: sirf apna data dekh sakta hai
     if (req.user.id !== userId) {
       return res.status(403).json({
         success: false,
@@ -182,8 +170,6 @@ export const getUserAssignedCourses = async (req, res) => {
       completionMap[c.courseLinkAssignmentId.toString()] = c.status;
     });
 
-    // Sab assignments return karo — status ke saath
-    // status: 'completed' agar CourseLinkAssignment.status === 'completed' ya completion approved hai
     const courses = assignments.map(a => {
       const completionStatus = completionMap[a._id.toString()];
       return {
@@ -206,10 +192,8 @@ export const getUserAssignedCourses = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-course-completions/pending  (Admin)
 // Courses assigned but user hasn't marked complete yet
-// ======================================================
 export const getAllPendingCourses = async (req, res) => {
   try {
     const allAssignments = await CourseLinkAssignment.find()
@@ -233,10 +217,8 @@ export const getAllPendingCourses = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-course-completions/submitted  (Admin)
 // User marked complete, waiting for admin approval
-// ======================================================
 export const getAllSubmittedCourses = async (req, res) => {
   try {
     const submissions = await UserCourseCompletion.find({ status: 'submitted' })
@@ -253,11 +235,9 @@ export const getAllSubmittedCourses = async (req, res) => {
   }
 };
 
-// ======================================================
 // PUT /api/user-course-completions/:id/status  (Admin)
 // Approve with certificate upload
 // Reject → just update status
-// ======================================================
 export const updateCourseCompletionStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -310,7 +290,6 @@ export const updateCourseCompletionStatus = async (req, res) => {
 
     await completion.save();
 
-    // ── Jab approved ho to CourseLinkAssignment status 'completed' karo ──
     if (status === 'approved' && completion.courseLinkAssignmentId) {
       await CourseLinkAssignment.findByIdAndUpdate(
         completion.courseLinkAssignmentId,

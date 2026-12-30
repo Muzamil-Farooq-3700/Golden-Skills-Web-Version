@@ -49,13 +49,11 @@ const userSchema = new mongoose.Schema({
     // Whether this user has purchased/activated a plan (used for referral counting)
     hasActivatedPlan: { type: Boolean, default: false },
 
-    // User ka phone number (optional, user update kar sakta hai)
     phoneNumber: { type: String, trim: true, default: null },
 
     // Profile image — base64 string (mobile app se upload)
     profileImage: { type: String, default: null },
 
-    // Official team member flag (admin set karta hai)
     isTeamMember: { type: Boolean, default: false },
     teamRole: { type: String, trim: true, default: null }, // e.g., "Sales Agent", "Support", "Manager"
     
@@ -75,7 +73,6 @@ const userSchema = new mongoose.Schema({
     rankAssignedAt: { type: Date, default: null },              // when rank was given
     rankExpiresAt: { type: Date, default: null },               // when rank expires (null = permanent)
     rankAssignedBy: { type: String, default: 'admin' },         // always admin
-    // ─────────────────────────────────────────────────────────────────────────
 
     createdAt: { type: Date, default: Date.now }
 });

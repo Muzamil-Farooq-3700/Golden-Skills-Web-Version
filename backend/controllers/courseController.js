@@ -4,13 +4,7 @@ import { getCache, setCache, deleteCache } from '../config/redis.js';
 const COURSES_CACHE_KEY = 'all_courses';
 const COURSES_TTL = 60; // cache for 60 seconds
 
-// ======================================================
 // GET ALL COURSES - Fetch all courses for mobile app
-// ======================================================
-// Purpose: Mobile app calls this to get all courses
-// Endpoint: GET /api/courses
-// Output: Array of all courses (for mobile app display)
-// ======================================================
 export const getAllCourses = async (req, res) => {
   try {
     // ── Try cache first ──────────────────────────────────────────────────────
@@ -34,14 +28,7 @@ export const getAllCourses = async (req, res) => {
   }
 };
 
-// ======================================================
 // CREATE COURSE - Add new course (Admin only)
-// ======================================================
-// Purpose: Admin adds new course to database
-// Endpoint: POST /api/courses (requires admin auth)
-// Input: { title, icon, description }
-// Output: Created course info
-// ======================================================
 export const createCourse = async (req, res) => {
   try {
     const { title, icon, description, quizQuestions } = req.body;
@@ -82,14 +69,7 @@ export const createCourse = async (req, res) => {
   }
 };
 
-// ======================================================
 // DELETE COURSE - Remove course (Admin only)
-// ======================================================
-// Purpose: Admin deletes course from database
-// Endpoint: DELETE /api/courses/:id (requires admin auth)
-// Input: Course ID in URL
-// Output: Success message
-// ======================================================
 export const deleteCourse = async (req, res) => {
   try {
     const { id } = req.params;
@@ -118,14 +98,7 @@ export const deleteCourse = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET SINGLE COURSE - Get one course by ID
-// ======================================================
-// Purpose: Get single course details
-// Endpoint: GET /api/courses/:id
-// Input: Course ID in URL
-// Output: Course details
-// ======================================================
 export const getCourseById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -154,15 +127,7 @@ export const getCourseById = async (req, res) => {
   }
 };
 
-
-// ======================================================
 // GET COURSE QUIZ QUESTIONS
-// ======================================================
-// Purpose: Get quiz questions for a specific course
-// Endpoint: GET /api/courses/:id/quiz
-// Input: Course ID in URL
-// Output: Quiz questions (without correct answers for users)
-// ======================================================
 export const getCourseQuiz = async (req, res) => {
   try {
     const { id } = req.params;
@@ -199,14 +164,7 @@ export const getCourseQuiz = async (req, res) => {
   }
 };
 
-// ======================================================
 // UPDATE COURSE QUIZ QUESTIONS (Admin only)
-// ======================================================
-// Purpose: Update quiz questions for a course
-// Endpoint: PUT /api/courses/:id/quiz
-// Input: Course ID in URL, quizQuestions in body
-// Output: Updated course
-// ======================================================
 export const updateCourseQuiz = async (req, res) => {
   try {
     const { id } = req.params;

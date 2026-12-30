@@ -8,7 +8,6 @@ import { getCache, setCache, deleteCache, deleteCachePattern } from '../config/r
 const USERS_TTL = 30; // cache user lists for 30 seconds
 
 // ── Email transporter (Gmail) ─────────────────────────────────────────────────
-// Lazy transporter — har call pe fresh env vars use karta hai
 const getTransporter = () => nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -17,14 +16,7 @@ const getTransporter = () => nodemailer.createTransport({
   },
 });
 
-// ======================================================
 // ADMIN LOGIN - Authenticates admin users
-// ======================================================
-// Purpose: Admin authentication for admin dashboard
-// Endpoint: POST /api/auth/login
-// Input: { username, password }
-// Output: JWT token + user info
-// ======================================================
 export const adminLogin = async (req, res) => {
   const { username, password } = req.body;
 
@@ -55,7 +47,6 @@ export const adminLogin = async (req, res) => {
       { expiresIn: "1h" }
     );
 
-    // ── httpOnly cookie mein set karo — localStorage se zyada safe ──────────
     res.cookie('adminToken', token, {
       httpOnly: true,                                          // JS access band
       secure: process.env.NODE_ENV === 'production',          // HTTPS only in prod
@@ -66,7 +57,6 @@ export const adminLogin = async (req, res) => {
     return res.json({
       success: true,
       message: "Login successful!",
-      // token yahan nahi bhej rahe — cookie mein hai
       user: { username, role: "admin" }
     });
   }
@@ -78,14 +68,7 @@ export const adminLogin = async (req, res) => {
   });
 };
 
-// ======================================================
 // USER LOGIN - Authenticates regular users via email
-// ======================================================
-// Purpose: User authentication for mobile app
-// Endpoint: POST /api/auth/user/login
-// Input: { email, password }
-// Output: JWT token + user info (without password)
-// ======================================================
 export const userLogin = async (req, res) => {
   const { email, password } = req.body;
 
@@ -150,14 +133,6 @@ export const userLogin = async (req, res) => {
   }
 };
 
-// ======================================================
-// FORGOT PASSWORD - Mobile app ke liye OTP bhejo
-// ======================================================
-// Purpose: User email pe OTP bhejo password reset ke liye
-// Endpoint: POST /api/auth/forgot-password
-// Input: { email }
-// Output: Success message (OTP email pe gaya)
-// ======================================================
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 
@@ -178,16 +153,13 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // 6-digit OTP generate karo
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes
 
-    // OTP database mein save karo
     user.resetOtp = otp;
     user.resetOtpExpiry = otpExpiry;
     await user.save();
 
-    // Email bhejo
     try {
       const transporter = getTransporter();
       await transporter.sendMail({
@@ -232,14 +204,7 @@ export const forgotPassword = async (req, res) => {
   }
 };
 
-// ======================================================
 // RESET PASSWORD - Updates password with new one
-// ======================================================
-// Purpose: Verify token and update user password
-// Endpoint: POST /api/auth/reset-password
-// Input: { token, newPassword }
-// Output: Success message or error
-// ======================================================
 export const resetPassword = async (req, res) => {
   const { token, newPassword } = req.body;
 
@@ -321,14 +286,6 @@ export const resetPassword = async (req, res) => {
   }
 };
 
-// ======================================================
-// SEND OTP - Mobile app ke liye OTP bhejo
-// ======================================================
-// Purpose: User email pe 6-digit OTP bhejo
-// Endpoint: POST /api/auth/send-otp
-// Input: { email }
-// Output: Success message (OTP email pe gaya)
-// ======================================================
 export const sendOtp = async (req, res) => {
   const { email } = req.body;
 
@@ -346,16 +303,13 @@ export const sendOtp = async (req, res) => {
       });
     }
 
-    // 6-digit OTP generate karo
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes
 
-    // OTP database mein save karo
     user.resetOtp = otp;
     user.resetOtpExpiry = otpExpiry;
     await user.save();
 
-    // Email bhejo
     try {
       const transporter = getTransporter();
       await transporter.sendMail({
@@ -397,14 +351,6 @@ export const sendOtp = async (req, res) => {
   }
 };
 
-// ======================================================
-// VERIFY OTP ONLY - Sirf OTP check karo (password change nahi)
-// ======================================================
-// Purpose: Mobile app mein OTP screen pe verify karo
-// Endpoint: POST /api/auth/verify-otp
-// Input: { email, otp }
-// Output: { success: true } ya error
-// ======================================================
 export const verifyOtp = async (req, res) => {
   const { email, otp } = req.body;
 
@@ -438,14 +384,6 @@ export const verifyOtp = async (req, res) => {
   }
 };
 
-// ======================================================
-// VERIFY OTP & RESET PASSWORD - OTP verify karo aur password update karo
-// ======================================================
-// Purpose: OTP check karo aur naya password set karo
-// Endpoint: POST /api/auth/verify-otp-reset
-// Input: { email, otp, newPassword }
-// Output: Success message
-// ======================================================
 export const verifyOtpAndReset = async (req, res) => {
   const { email, otp, newPassword } = req.body;
 
@@ -470,21 +408,17 @@ export const verifyOtpAndReset = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    // OTP check karo
     if (!user.resetOtp || user.resetOtp !== otp.toString()) {
       return res.status(400).json({ success: false, message: "Invalid OTP" });
     }
 
-    // OTP expiry check karo
     if (user.resetOtpExpiry < Date.now()) {
       return res.status(400).json({ success: false, message: "OTP has expired. Please request a new one." });
     }
 
-    // Naya password hash karo
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-    // Password update karo aur OTP clear karo
     user.password = hashedPassword;
     user.resetOtp = null;
     user.resetOtpExpiry = null;
@@ -504,12 +438,6 @@ export const verifyOtpAndReset = async (req, res) => {
   }
 };
 // CREATE USER MANUALLY - Admin creates user in database
-// ======================================================
-// Purpose: Allow admin to manually create a new user
-// Endpoint: POST /api/auth/user/create (requires admin auth)
-// Input: { fullName, username, email, password, age, city, referralCode }
-// Output: Created user info (without password)
-// ======================================================
 export const createUserManually = async (req, res) => {
   try {
     const { fullName, firstName, lastName, username, email, password, age, city, referralCode } = req.body;
@@ -598,14 +526,8 @@ export const createUserManually = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET ALL USERS - Fetch users with pagination and search
-// ======================================================
-// Purpose: Admin dashboard to view all users
-// Endpoint: GET /api/auth/users (requires admin auth)
 // Query Params: ?page=1&limit=10&search=term
-// Output: Array of users with pagination info
-// ======================================================
 export const getAllUsers = async (req, res) => {
   try {
     // Extract pagination parameters from query
@@ -692,20 +614,13 @@ export const getAllUsers = async (req, res) => {
   }
 };
 
-// ======================================================
 // USER REGISTER - Register new user via mobile app
-// ======================================================
-// Purpose: Register new user for mobile app
-// Endpoint: POST /api/auth/user/register
-// Input: { firstName, lastName, email, city, referralCode, password }
-// Output: Created user info (without password)
 //
 // Rules:
 //  1. referralCode is MANDATORY — no registration without it
 //  2. User cannot use their own referral code (self-referral blocked)
 //  3. referralCode must belong to an existing user (validated in DB)
 //  4. Referred user is only counted once they activate/purchase a plan
-// ======================================================
 export const userRegister = async (req, res) => {
   try {
     const { firstName, lastName, email, city, referralCode, password } = req.body;
@@ -823,15 +738,7 @@ export const userRegister = async (req, res) => {
   }
 };
 
-
-// ======================================================
 // VALIDATE REFERRAL CODE - Check if a referral code is valid
-// ======================================================
-// Purpose: Frontend can call this to validate referral code in real-time
-// Endpoint: POST /api/auth/validate-referral
-// Input: { referralCode }
-// Output: { valid: true/false, referrerName }
-// ======================================================
 export const validateReferralCode = async (req, res) => {
   try {
     const { referralCode } = req.body;
@@ -873,13 +780,7 @@ export const validateReferralCode = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET MY REFERRAL INFO - Get current user's referral code & stats
-// ======================================================
-// Purpose: User can see their own referral code, stats, and active referral task progress
-// Endpoint: GET /api/auth/user/referral-info (requires user auth)
-// Output: { myReferralCode, referredUsersCount, referralTask }
-// ======================================================
 export const getMyReferralInfo = async (req, res) => {
   try {
     const userId = req.user?.id;
@@ -896,7 +797,6 @@ export const getMyReferralInfo = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    // Is user ke referral se join hone wale sare users
     const referredUsers = await User.find({ referredBy: userId })
       .select('fullName city hasActivatedPlan createdAt')
       .sort({ createdAt: -1 })
@@ -905,7 +805,6 @@ export const getMyReferralInfo = async (req, res) => {
     const totalJoined = referredUsers.length;
     const totalPurchased = referredUsers.filter(u => u.hasActivatedPlan).length;
 
-    // Active referral task dhundo (agar koi assigned/in-progress hai)
     const activeReferralTask = await UserTask.findOne({
       userEmail: user.email,
       isReferralTask: true,
@@ -953,15 +852,9 @@ export const getMyReferralInfo = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET REFERRAL STATS - Public endpoint (referral code se)
-// ======================================================
-// Purpose: Mobile app mein user apne referral stats dekhe
 //          — kitne log join hue, kitne ne plan purchase kiya
-// Endpoint: GET /api/auth/user/referral-stats/:referralCode
 // Auth: Public (no token needed)
-// Output: referred users list with plan purchase status
-// ======================================================
 export const getReferralStats = async (req, res) => {
   try {
     const { referralCode } = req.params;
@@ -970,7 +863,6 @@ export const getReferralStats = async (req, res) => {
       return res.status(400).json({ success: false, message: "Referral code is required" });
     }
 
-    // Us user ko dhundo jiska ye referral code hai
     const owner = await User.findOne({ myReferralCode: referralCode.trim().toUpperCase() })
       .select('fullName email myReferralCode referredUsersCount')
       .lean();
@@ -979,7 +871,6 @@ export const getReferralStats = async (req, res) => {
       return res.status(404).json({ success: false, message: "Invalid referral code" });
     }
 
-    // Is user ke referral se join hone wale sare users dhundo
     const referredUsers = await User.find({ referredBy: owner._id })
       .select('fullName email hasActivatedPlan createdAt city')
       .sort({ createdAt: -1 })
@@ -988,7 +879,6 @@ export const getReferralStats = async (req, res) => {
     const totalJoined = referredUsers.length;
     const totalPurchased = referredUsers.filter(u => u.hasActivatedPlan).length;
 
-    // List banao — sensitive info (email) hide karo, sirf naam aur status dikhao
     const referredList = referredUsers.map((u, index) => ({
       serial: index + 1,
       name: u.fullName || 'Unknown',
@@ -1019,15 +909,6 @@ export const getReferralStats = async (req, res) => {
   }
 };
 
-// ======================================================
-// GET MY PROFILE - Logged-in user ka apna profile
-// ======================================================
-// Purpose: Mobile app mein user apni profile dekhe
-// Endpoint: GET /api/auth/user/profile (requires user auth)
-// Headers: Authorization: Bearer <token>
-// Output: Registration ke waqt fill kiya hua sara data +
-//         apna referral code (myReferralCode)
-// ======================================================
 export const getMyProfile = async (req, res) => {
   try {
     // Token se userId lo, ya query param se email (temporary testing only)
@@ -1037,7 +918,6 @@ export const getMyProfile = async (req, res) => {
     let user;
 
     if (userId) {
-      // Token wala flow — ID se fetch
       user = await User.findById(userId)
         .select('-password -resetToken -resetTokenExpiry')
         .lean();
@@ -1054,7 +934,6 @@ export const getMyProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    // Agar user ne kisi ke referral se register kiya tha to referrer ka naam bhi dikhao
     let referredByName = null;
     if (user.referredBy) {
       const referrer = await User.findById(user.referredBy)
@@ -1103,15 +982,6 @@ export const getMyProfile = async (req, res) => {
     });
   }
 };
-// ======================================================
-// UPDATE MY PROFILE - Logged-in user apna password ya phone number update kare
-// ======================================================
-// Purpose: Mobile app mein user sirf apna password aur phone number update kar sake
-// Endpoint: PUT /api/auth/user/profile (requires user auth)
-// Headers: Authorization: Bearer <token>
-// Input: { password, newPassword } ya { phoneNumber }
-// Output: Updated profile info
-// ======================================================
 export const updateMyProfile = async (req, res) => {
   try {
     const userId = req.user?.id;
@@ -1122,7 +992,6 @@ export const updateMyProfile = async (req, res) => {
 
     const { currentPassword, newPassword, phoneNumber, firstName, lastName, profileImage } = req.body;
 
-    // Kuch to update karna chahiye
     if (!newPassword && phoneNumber === undefined && !firstName && !lastName && profileImage === undefined) {
       return res.status(400).json({
         success: false,
@@ -1138,7 +1007,6 @@ export const updateMyProfile = async (req, res) => {
 
     // ── Password update ──────────────────────────────────────────────────────
     if (newPassword) {
-      // Current password verify karna zaroori hai
       if (!currentPassword) {
         return res.status(400).json({
           success: false,
@@ -1196,10 +1064,8 @@ export const updateMyProfile = async (req, res) => {
     // ── Profile image update (base64) ────────────────────────────────────────
     if (profileImage !== undefined) {
       if (profileImage === null || profileImage === '') {
-        // Image remove karo
         user.profileImage = null;
       } else {
-        // Validate ke ye valid base64 image hai
         const isValidBase64 = /^data:image\/(jpeg|jpg|png|gif|webp);base64,/.test(profileImage);
         if (!isValidBase64) {
           return res.status(400).json({
@@ -1208,7 +1074,6 @@ export const updateMyProfile = async (req, res) => {
           });
         }
 
-        // Size check — base64 string ~1.37x original size — max 2MB image allow karo
         const sizeInBytes = Buffer.byteLength(profileImage, 'utf8');
         const sizeInMB = sizeInBytes / (1024 * 1024);
         if (sizeInMB > 2.5) {
@@ -1255,14 +1120,7 @@ export const updateMyProfile = async (req, res) => {
   }
 };
 
-// ======================================================
 // DELETE USER - Admin deletes user from database
-// ======================================================
-// Purpose: Allow admin to delete a user
-// Endpoint: DELETE /api/auth/user/:id (requires admin auth)
-// Input: User ID in URL params
-// Output: Success message
-// ======================================================
 export const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
@@ -1300,14 +1158,7 @@ export const deleteUser = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET USER BY ID - Fetch single user details
-// ======================================================
-// Purpose: Get detailed information about a specific user
-// Endpoint: GET /api/auth/user/:id (requires admin auth)
-// Input: User ID in URL params
-// Output: User info (without password)
-// ======================================================
 export const getUserById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -1337,13 +1188,6 @@ export const getUserById = async (req, res) => {
   }
 };
 
-// ======================================================
-// USER LOGOUT - Token ko Redis blacklist mein daal do
-// ======================================================
-// Purpose: User logout — token ko remaining TTL tak blacklist karo
-// Endpoint: POST /api/auth/user/logout (requires user auth)
-// Headers: Authorization: Bearer <token>
-// ======================================================
 export const userLogout = async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
@@ -1353,7 +1197,6 @@ export const userLogout = async (req, res) => {
 
     const token = authHeader.split(' ')[1];
 
-    // Token ka remaining TTL nikalo (taake Redis mein unnecessarily zyada na rahe)
     let ttlSeconds = 15 * 60; // default 15 min (user token ki max age)
     try {
       const decoded = jwt.decode(token);
@@ -1362,7 +1205,6 @@ export const userLogout = async (req, res) => {
       }
     } catch (_) {}
 
-    // Redis mein blacklist karo — TTL = token ki baqi umr
     await setCache(`blacklist:${token}`, '1', ttlSeconds);
 
     return res.json({ success: true, message: 'Logged out successfully' });
@@ -1372,18 +1214,11 @@ export const userLogout = async (req, res) => {
   }
 };
 
-// ======================================================
-// ADMIN LOGOUT - Cookie clear karo + token blacklist karo
-// ======================================================
-// Purpose: Admin logout — httpOnly cookie clear + blacklist
-// Endpoint: POST /api/auth/logout (requires admin auth via cookie)
-// ======================================================
 export const adminLogout = async (req, res) => {
   try {
     const token = req.cookies?.adminToken;
 
     if (token) {
-      // Token ki baqi umr nikalo
       let ttlSeconds = 2 * 60 * 60; // default 2h (admin token max age)
       try {
         const decoded = jwt.decode(token);
@@ -1396,7 +1231,6 @@ export const adminLogout = async (req, res) => {
       await setCache(`blacklist:${token}`, '1', ttlSeconds);
     }
 
-    // Cookie clear karo — same options se jaise set ki thi
     res.clearCookie('adminToken', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

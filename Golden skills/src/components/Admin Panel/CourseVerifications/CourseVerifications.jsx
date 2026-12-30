@@ -130,7 +130,6 @@ const CourseVerifications = () => {
     setShowImageModal(true);
   };
 
-  // Base64 ya URL ko proper src mein convert karo
   const getImageSrc = (img) => {
     if (!img) return '';
     if (img.startsWith('data:')) return img; // already full data URL

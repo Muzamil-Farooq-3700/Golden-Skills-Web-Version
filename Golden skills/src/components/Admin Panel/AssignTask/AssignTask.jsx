@@ -48,7 +48,6 @@ const AssignTask = () => {
 
   const fetchData = async () => {
     try {
-      // Approved submissions aur all active tasks dono saath fetch karo
       const [usersResponse, tasksResponse] = await Promise.all([
         adminFetch(`${API_ENDPOINTS.SUBMISSIONS.GET_ALL}?status=approved`),
         adminFetch(API_ENDPOINTS.USER_TASKS.GET_ALL)
@@ -64,18 +63,15 @@ const AssignTask = () => {
         const subs = usersData.submissions || [];
         subs.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 
-        // Har user ke liye check karo ke active task hai ya nahi
         const activeTasks = (tasksData.userTasks || []).filter(t =>
           ['assigned', 'in-progress', 'completed'].includes(t.status)
         );
 
-        // submissionId → active task map banao
         const activeTaskMap = {};
         activeTasks.forEach(t => {
           activeTaskMap[t.userPlanSubmissionId?.toString()] = t;
         });
 
-        // Har submission mein activeTask inject karo
         const enrichedSubs = subs.map(sub => ({
           ...sub,
           activeTask: activeTaskMap[sub._id?.toString()] || null

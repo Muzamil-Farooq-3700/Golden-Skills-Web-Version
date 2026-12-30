@@ -3,11 +3,9 @@ import Blacklist from '../models/Blacklist.js';
 import SearchTracking from '../models/SearchTracking.js';
 import logger from '../utils/logger.js';
 
-// ======================================================
 // VERIFY TEAM MEMBER - Public endpoint
 // Checks: 1) Standalone Blacklist, 2) User blacklist flag, 3) Team member
 // Also tracks repeated searches - flags as suspicious at 3+
-// ======================================================
 export const verifyTeamMember = async (req, res) => {
   try {
     const { phoneNumber } = req.body;
@@ -57,7 +55,6 @@ export const verifyTeamMember = async (req, res) => {
       // Tracking failure should never break the verify response
       logger.error('Search tracking error:', trackErr);
     }
-    // ──────────────────────────────────────────────────
 
     // 1) Check standalone Blacklist collection FIRST (scammers not in system)
     const blacklistEntry = await Blacklist.findOne({ phoneNumber: cleanPhone }).lean();
@@ -145,10 +142,8 @@ export const verifyTeamMember = async (req, res) => {
   }
 };
 
-// ======================================================
 // ADD TO BLACKLIST DIRECTLY - Admin only
 // Works without user account - saves to Blacklist collection
-// ======================================================
 export const addToBlacklist = async (req, res) => {
   try {
     const { phoneNumber, name, reason } = req.body;
@@ -191,9 +186,7 @@ export const addToBlacklist = async (req, res) => {
   }
 };
 
-// ======================================================
 // REMOVE FROM BLACKLIST - Admin only
-// ======================================================
 export const removeFromBlacklist = async (req, res) => {
   try {
     const { id } = req.params;
@@ -217,9 +210,7 @@ export const removeFromBlacklist = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET ALL BLACKLISTED - Admin only (both collections)
-// ======================================================
 export const getAllBlacklistedUsers = async (req, res) => {
   try {
     // From standalone Blacklist collection
@@ -245,9 +236,7 @@ export const getAllBlacklistedUsers = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET ALL TEAM MEMBERS - Admin only
-// ======================================================
 export const getAllTeamMembers = async (req, res) => {
   try {
     const teamMembers = await User.find({ isTeamMember: true })
@@ -276,9 +265,7 @@ export const getAllTeamMembers = async (req, res) => {
   }
 };
 
-// ======================================================
 // UPDATE TEAM MEMBER STATUS - Admin only (for registered users)
-// ======================================================
 export const updateTeamMemberStatus = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -313,9 +300,7 @@ export const updateTeamMemberStatus = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET ALL SEARCH TRACKING - Admin only
-// ======================================================
 export const getAllSearchTracking = async (req, res) => {
   try {
     const { filter } = req.query; // 'suspicious' | 'all'
@@ -339,9 +324,7 @@ export const getAllSearchTracking = async (req, res) => {
   }
 };
 
-// ======================================================
 // DELETE SEARCH TRACKING RECORD - Admin only
-// ======================================================
 export const deleteSearchTracking = async (req, res) => {
   try {
     const { id } = req.params;

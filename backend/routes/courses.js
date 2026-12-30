@@ -4,9 +4,7 @@ import { authenticateAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// ======================================================
 // COURSE ROUTES
-// ======================================================
 
 // GET all courses - Public (for mobile app)
 // Mobile app calls this to display courses

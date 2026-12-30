@@ -1,11 +1,7 @@
 import mongoose from 'mongoose';
 
-// ======================================================
 // COURSE PLAN MODEL - Defines course subscription plans
-// ======================================================
-// Purpose: Store course-specific plans (Premium, Pro, Lite)
 // Separate from task plans to allow independent pricing
-// ======================================================
 const coursePlanSchema = new mongoose.Schema({
   title: {
     type: String,

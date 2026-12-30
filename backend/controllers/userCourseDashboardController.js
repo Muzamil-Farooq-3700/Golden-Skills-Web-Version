@@ -4,18 +4,13 @@ import UserCourseCompletion from '../models/UserCourseCompletion.js';
 import mongoose from 'mongoose';
 import { getCache, setCache } from '../config/redis.js';
 
-// ======================================================
 // GET USER COURSE DASHBOARD
-// ======================================================
-// Purpose: Mobile app calls this to get all course data
 //          for a specific user in one single API call.
 //
-// Endpoint: GET /api/user-course-dashboard/:email/:userId
 //
 // Both email AND userId are required — they are used
 // together to query across all collections consistently.
 //
-// Response Structure:
 // {
 //   pending:    { ... }   ← Plan submitted, waiting for admin approval
 //   inProgress: [ ... ]   ← Admin approved + course link sent, not completed yet
@@ -26,7 +21,6 @@ import { getCache, setCache } from '../config/redis.js';
 //   1. PENDING     → UserCoursePlanSubmission  (status: 'pending')
 //   2. IN PROGRESS → CourseLinkAssignment      (link sent, no approved completion yet)
 //   3. COMPLETED   → UserCourseCompletion       (status: 'approved')
-// ======================================================
 export const getUserCourseDashboard = async (req, res) => {
   try {
     const { email, userId } = req.params;
@@ -195,16 +189,12 @@ export const getUserCourseDashboard = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET COURSE STATUS (Unified — single API for mobile app)
-// ======================================================
-// Endpoint: GET /api/user-course-dashboard/course-status/:userId/:coursePlanId
 //
 // 3 States only:
 //   1. payment_under_review → pending approval
 //   2. in_progress          → approved, course link assigned
 //   3. completed            → course done
-// ======================================================
 export const getCourseStatus = async (req, res) => {
   try {
     const { userId, coursePlanId } = req.params;

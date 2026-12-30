@@ -49,7 +49,6 @@ export const submitPromotionPlanPurchase = async (req, res) => {
           });
         }
       }
-      // ───────────────────────────────────────────────────────────────────────
 
       promotionTitle = promotion.title;
       rewardAmount = promotion.rewardAmount;
@@ -309,12 +308,10 @@ export const getUserPromotionsByEmail = async (req, res) => {
   }
 };
 
-// ======================================================
 // POST /api/user-promotions/:id/rank  (Admin)
 // Assign a custom rank/badge to user after promotion
 // Admin types any rank name (Gold, Platinum, Diamond etc.)
 // and sets start + optional expiry date from calendar
-// ======================================================
 export const assignRank = async (req, res) => {
   try {
     const { id } = req.params;

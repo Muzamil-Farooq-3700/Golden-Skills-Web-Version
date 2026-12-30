@@ -119,7 +119,6 @@ export const assignTaskToUser = async (req, res) => {
     }
 
     // Check for duplicate assignment
-    // approved aur rejected tasks ignore karo — taake dobara assign ho sake
     const existingAssignmentQuery = {
       userPlanSubmissionId,
       status: { $nin: ['approved', 'rejected'] }  // sirf active records check karo
@@ -149,8 +148,6 @@ export const assignTaskToUser = async (req, res) => {
       });
     }
 
-    // ── Referral snapshot — task assign hone ke waqt ka total ref count save karo ──
-    // Isse dobara task milne pe pehle wale refs count nahi honge
     // progress = currentTotalRefs - referralBaseCount
     let referralBaseCount = 0;
     if (isReferral) {
@@ -339,7 +336,6 @@ export const updateUserTaskStatus = async (req, res) => {
     if (taskDeadline) {
       updateData.taskDeadline = new Date(taskDeadline);
     }
-    // ─────────────────────────────────────────────────────────────────
 
     // Handle status updates
     if (status === 'in-progress') {
@@ -539,11 +535,9 @@ export const getTaskCompletionStats = async (req, res) => {
   }
 };
 
-// ======================================================
 // POST /api/user-tasks/assign-all  (Admin)
 // Send same task to ALL approved users at once
 // Skips users who already have the same task assigned
-// ======================================================
 export const assignTaskToAll = async (req, res) => {
   try {
     const {
@@ -592,7 +586,6 @@ export const assignTaskToAll = async (req, res) => {
     for (const submission of approvedSubmissions) {
       try {
         // Skip if same task title already ACTIVELY assigned to this user
-        // (approved/rejected tasks skip nahi honge — dobara assign ho sakti hain)
         const alreadyAssigned = await UserTask.findOne({
           userPlanSubmissionId: submission._id,
           taskTitle: customTaskTitle.trim(),
@@ -661,11 +654,9 @@ export const assignTaskToAll = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/user-tasks/earnings/:email  (Public)
 // Returns total approved task earnings for a user
 // Also fetches plan tax to show net balance
-// ======================================================
 export const getUserTaskEarnings = async (req, res) => {
   try {
     const { email } = req.params;

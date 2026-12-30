@@ -53,8 +53,6 @@ const userPlanSubmissionSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
-  // Track karo ke is specific submission ke approve hone pe referral count ho chuka hai ya nahi
-  // hasActivatedPlan per-user flag tha — yeh per-submission hai taake multiple plans sahi kaam karen
   referralCounted: {
     type: Boolean,
     default: false

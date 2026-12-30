@@ -15,7 +15,7 @@ import { generalLimiter, adminLimiter } from './middleware/rateLimiter.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Pehle .env load karo, phir .env.local override kare (local dev ke liye)
+// Load .env first, then allow .env.local to override for local development
 dotenv.config();
 dotenv.config({ path: '.env.local', override: true });
 

@@ -147,7 +147,6 @@ export const updateCoursePlanSubmissionStatus = async (req, res) => {
         const coursePlan = await CoursePlan.findById(submission.coursePlanId).lean();
 
         if (coursePlan && coursePlan.courseLink) {
-          // Check karo ke already assign nahi hua
           const existing = await CourseLinkAssignment.findOne({
             userPlanSubmissionId: submission._id
           });
@@ -166,7 +165,6 @@ export const updateCoursePlanSubmissionStatus = async (req, res) => {
           }
         }
       } catch (linkErr) {
-        // Link assign fail hone pe submission approve toh ho jaye, sirf log karo
         console.error('Auto course link assignment error:', linkErr.message);
       }
     }
@@ -225,7 +223,6 @@ export const getEnrollmentStatus = async (req, res) => {
       });
     }
 
-    // Invalid ObjectId hone pe gracefully handle karo
     if (!mongoose.Types.ObjectId.isValid(coursePlanId)) {
       return res.json({
         success: true,
@@ -248,7 +245,6 @@ export const getEnrollmentStatus = async (req, res) => {
       });
     }
 
-    // Status ke hisaab se clean response
     const statusMap = {
       pending: {
         displayMessage: 'Your request is under review. Please wait for admin approval.',

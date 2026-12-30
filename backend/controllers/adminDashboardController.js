@@ -3,12 +3,10 @@ import CourseLinkAssignment from '../models/CourseLinkAssignment.js';
 import UserCourseCompletion from '../models/UserCourseCompletion.js';
 import { getCache, setCache } from '../config/redis.js';
 
-// ======================================================
-// GET REFERRAL TREE - Admin view of all referrals
-// ======================================================
-// Endpoint: GET /api/admin/referral-tree
-// Returns: every user with who referred them + how many they referred
-// ======================================================
+/**
+ * GET /api/admin/referral-tree
+ * Returns all users with referrer info and referral counts.
+ */
 export const getReferralTree = async (req, res) => {
   try {
     const page   = parseInt(req.query.page)  || 1;
@@ -17,11 +15,7 @@ export const getReferralTree = async (req, res) => {
     const skip   = (page - 1) * limit;
 
     const cacheKey = `admin_referral_tree_v5:page${page}:limit${limit}:search${search}`;
-    // Skip cache — always fetch fresh data
-    // const cached = await getCache(cacheKey);
-    // if (cached) return res.status(200).json({ success: true, ...cached, fromCache: true });
 
-    // Fetch all users — only needed fields
     const users = await User.find(
       {},
       '_id fullName firstName lastName email myReferralCode referralCode referredBy referredUsersCount hasActivatedPlan createdAt'
@@ -96,16 +90,10 @@ export const getReferralTree = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET ADMIN COURSE DASHBOARD
-// ======================================================
-// Purpose: Admin panel calls this to see all users with
 //          their course completion stats in one API call.
 //
-// Endpoint: GET /api/admin/course-dashboard
-// Access:   Admin only (authenticateAdmin middleware)
 //
-// Response Structure:
 // {
 //   totalUsers: 50,
 //   users: [
@@ -120,7 +108,6 @@ export const getReferralTree = async (req, res) => {
 //     ...
 //   ]
 // }
-// ======================================================
 export const getAdminCourseDashboard = async (req, res) => {
   try {
     const cacheKey = 'admin_course_dashboard';
@@ -206,13 +193,8 @@ export const getAdminCourseDashboard = async (req, res) => {
   }
 };
 
-
-// ======================================================
 // GET SINGLE USER COURSE DETAIL (Admin View)
-// ======================================================
-// Endpoint: GET /api/admin/course-dashboard/:userId
 // Returns detailed course info for one specific user
-// ======================================================
 export const getAdminUserCourseDetail = async (req, res) => {
   try {
     const { userId } = req.params;

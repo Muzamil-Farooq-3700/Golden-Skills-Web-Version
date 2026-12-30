@@ -1,12 +1,7 @@
 import CourseLinkAssignment from '../models/CourseLinkAssignment.js';
 import UserCoursePlanSubmission from '../models/UserCoursePlanSubmission.js';
 
-// ======================================================
 // POST /api/course-links/send  (Admin only)
-// ======================================================
-// Admin ek approved user ko course content share karta hai.
-// Content mein ho sakta hai: video link, PDF, Google Drive,
-// YouTube link, ya koi bhi URL — multiple bhi bhej sakte hain.
 //
 // Request Body:
 // {
@@ -19,7 +14,6 @@ import UserCoursePlanSubmission from '../models/UserCoursePlanSubmission.js';
 //     { type: "google_drive", title: "Resources", url: "https://drive.google.com/..." }
 //   ]
 // }
-// ======================================================
 export const sendCourseLink = async (req, res) => {
   try {
     const { userPlanSubmissionId, category, courseLink, courseContents } = req.body;
@@ -31,7 +25,6 @@ export const sendCourseLink = async (req, res) => {
       });
     }
 
-    // At least ek link hona chahiye — ya courseLink ya courseContents
     const hasLegacyLink = courseLink && courseLink.trim();
     const hasContents = Array.isArray(courseContents) && courseContents.length > 0;
 
@@ -129,10 +122,7 @@ export const sendCourseLink = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/course-links/  (Admin only)
-// Sab assignments — filter by category optional
-// ======================================================
 export const getCourseLinkAssignments = async (req, res) => {
   try {
     const { category } = req.query;
@@ -153,15 +143,8 @@ export const getCourseLinkAssignments = async (req, res) => {
   }
 };
 
-// ======================================================
 // GET /api/course-links/my-courses/:userId  (Mobile App)
-// ======================================================
-// Mobile app is API se user ke sare assigned course
-// contents fetch karta hai — videos, PDFs, Drive links sab.
 //
-// Response mein har assignment ke andar courseContents array
-// hoga jisme type, title, url aata hai.
-// ======================================================
 export const getUserCourseContents = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -194,7 +177,6 @@ export const getUserCourseContents = async (req, res) => {
       sentAt: a.sentAt,
       planDetails: a.coursePlanId || null,
 
-      // Legacy single link (agar sirf ek link tha)
       courseLink: a.courseLink || null,
 
       // All content items (video, pdf, google_drive, youtube, other)

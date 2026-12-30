@@ -148,9 +148,6 @@ export const updateSubmissionStatus = async (req, res) => {
     // find the user by email, mark them as having activated a plan,
     // and increment their referrer's referredUsersCount by 1.
     // Also update referralProgress on any active referral tasks assigned to the referrer.
-    // ── FIX 2: Per-submission referralCounted flag use karo (per-user nahi) ─
-    // Pehle: hasActivatedPlan per-user tha — doosra plan approve hone pe block skip hota tha
-    // Ab: har submission ka apna referralCounted flag hai — har plan sahi track hoga
     if (status === 'approved' && previousStatus !== 'approved' && submission.userEmail && !submission.referralCounted) {
       try {
         const activatedUser = await User.findOne({ 
@@ -162,7 +159,6 @@ export const updateSubmissionStatus = async (req, res) => {
           submission.referralCounted = true;
           await submission.save();
 
-          // Pehli baar plan activate ho raha hai to per-user flag bhi set karo
           if (!activatedUser.hasActivatedPlan) {
             activatedUser.hasActivatedPlan = true;
             await activatedUser.save();
@@ -193,20 +189,15 @@ export const updateSubmissionStatus = async (req, res) => {
                 : 0;
 
               for (const rTask of referralTasks) {
-                // Snapshot-based progress: sirf nayi referrals count hongi
-                // referralBaseCount = task assign hone ke waqt ka snapshot
                 const base = rTask.referralBaseCount || 0;
                 const actualProgress = Math.max(0, totalReferredAndPurchased - base);
                 rTask.referralProgress = actualProgress;
 
                 // ❌ Auto-complete REMOVED — user manually submits via button
-                // Sirf in-progress mark karo agar progress shuru hua, completed NAHI karo
                 if (rTask.status === 'assigned' && actualProgress > 0) {
                   rTask.status = 'in-progress';
                   rTask.startedAt = rTask.startedAt || new Date();
                 }
-                // Note: target poora hone pe bhi status 'in-progress' rahega
-                // User khud /submit endpoint se manually submit karega
 
                 await rTask.save();
               }
@@ -228,7 +219,6 @@ export const updateSubmissionStatus = async (req, res) => {
         console.error('Referral count update error:', referralErr);
       }
     }
-    // ────────────────────────────────────────────────────────────────────────
 
     await deleteCache(`submissions:all:all:all`);
     await deleteCache(`submissions:${submission.status}:all:all`);

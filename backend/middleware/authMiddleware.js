@@ -1,15 +1,12 @@
 import jwt from 'jsonwebtoken';
 import { getCache } from '../config/redis.js';
 
-// ── Shared token verifier (blacklist check included) ─────────────────────────
 const verifyToken = async (req, res, source = 'header') => {
   let token = null;
 
   if (source === 'cookie') {
-    // Admin: httpOnly cookie se token lo
     token = req.cookies?.adminToken || null;
   } else {
-    // User: Authorization header se token lo
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       res.status(401).json({ success: false, message: 'Access denied. No token provided.' });
@@ -23,7 +20,6 @@ const verifyToken = async (req, res, source = 'header') => {
     return null;
   }
 
-  // ── Redis blacklist check — agar token logout ho chuka hai to reject karo ──
   const isBlacklisted = await getCache(`blacklist:${token}`);
   if (isBlacklisted) {
     res.status(401).json({ success: false, message: 'Token has been revoked. Please login again.' });

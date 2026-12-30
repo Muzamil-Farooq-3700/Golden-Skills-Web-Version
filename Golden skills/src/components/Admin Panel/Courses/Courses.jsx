@@ -201,7 +201,6 @@
     };
 
     const handleSendQuizQuestions = (course) => {
-      // Placeholder — quiz feature future mein add hoga
       alert(`Quiz feature coming soon for: ${course.userName}`);
     };
 
@@ -750,7 +749,7 @@
           </div>
         )}
 
-      {/* Course Completions Tab — user ne "Mark as Complete" kiya, approve karo + certificate upload */}
+      {/* Course Completions Tab */}
       {activeTab === 'submitted' && (
         <div className="submitted-courses-section">
           <div className="section-header">
